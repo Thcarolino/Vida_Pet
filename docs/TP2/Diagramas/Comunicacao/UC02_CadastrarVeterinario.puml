@@ -1,0 +1,43 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC02 - Comunicacao\nCadastrar Veterinario
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 65
+
+top to bottom direction
+
+object "Recepcionista" as Ator <<ator>>
+
+object "recepcionista : Recepcionista" as Menu
+object "veterinario : Veterinario" as Vet
+object "clinica : Clinica" as Clinica
+
+Ator -down-> Menu : 1: ExibirMenu(clinica)\n2: Informar nome e CRMV\n6: Confirmar ou recusar\ncadastro
+
+Menu --> Menu : 1.1: CadastrarVeterinario(clinica)
+
+Menu -down-> Vet : 3: Veterinario(id,\nnome, crmv)
+
+Vet .up.> Menu : 4a: [dados invalidos]\nArgumentException\n4b: [dados validos]\nVeterinario criado
+
+Menu .up.> Ator : 5a: [dados invalidos]\nSolicitar correcao\n5b: [dados validos]\nSolicitar confirmacao
+
+Menu -down-> Clinica : 7: [confirmado]\nCadastrarVeterinario(veterinario)
+
+Clinica .up.> Menu : 8a: [CRMV duplicado]\nInvalidOperationException\n8b: [CRMV disponivel]\nCadastro concluido
+
+Menu .up.> Ator : 9a: [CRMV duplicado]\nInformar erro\n9b: [cadastro concluido]\nExibir sucesso\n9c: [recusado]\nCadastro nao realizado
+
+Vet -[hidden]down-> Clinica
+
+note bottom of Clinica
+    Repetir as mensagens 2 a 5a
+    enquanto os dados forem invalidos.
+end note
+
+@enduml

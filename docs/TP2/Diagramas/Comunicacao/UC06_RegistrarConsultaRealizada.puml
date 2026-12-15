@@ -1,0 +1,60 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC06 - Comunicacao\nRegistrar Consulta Realizada
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 65
+
+top to bottom direction
+
+object "Veterinario" as Ator <<ator>>
+
+object "veterinario : Veterinario" as Vet
+object "clinica : Clinica" as Clinica
+object "consulta : Consulta" as Consulta
+
+Ator -down-> Vet : 1: ExibirMenu(clinica)\n4: Informar ID da consulta\n11: Informar observacoes\n13: Confirmar ou recusar\nregistro
+
+Vet --> Vet : 1.1: RegistrarConsultaRealizada(clinica)
+
+Vet -down-> Clinica : 2: ConsultarAgenda(Id,\nDateTime.Today)\n5: BuscarConsulta(id)\n14: [confirmado]\nRealizarConsulta(id, this,\nobservacoes)
+
+Clinica .up.> Vet : 2.1: Lista de consultas\n6a: [inexistente]\nKeyNotFoundException\n6b: [encontrada]\nConsulta encontrada
+
+Vet .up.> Ator : 3: Exibir agenda do dia\n6a.1: Informar consulta\ninexistente
+
+Vet -down-> Consulta : 7: [consulta encontrada]\nConsultar Veterinario\n8: [veterinario responsavel]\nConsultar Situacao
+
+Consulta .up.> Vet : 7.1: Veterinario responsavel\n8.1: Situacao atual
+
+Vet .up.> Ator : 7a: [nao responsavel]\nOperacao nao autorizada\n9: [situacao invalida]\nInformar situacao invalida\n10: [situacao Agendada]\nSolicitar observacoes\n12: Solicitar confirmacao
+
+Clinica --> Clinica : 14.1: BuscarConsulta(id)
+
+Clinica -down-> Consulta : 14.2: Realizar(veterinario,\nobservacoes)
+
+Consulta --> Consulta : 14.2.1: [validacoes bem-sucedidas]\nArmazenar observacoes\n14.2.2: [validacoes bem-sucedidas]\nsituacao = Realizada
+
+Consulta .up.> Clinica : 14.2a: [nao responsavel]\nUnauthorizedAccessException\n14.2b: [situacao invalida]\nInvalidOperationException\n14.2c: [sucesso]\nRegistro concluido
+
+Clinica .up.> Vet : 15a: UnauthorizedAccessException\n15b: InvalidOperationException\n15c: Registro concluido
+
+Vet .up.> Ator : 16a: [nao responsavel]\nOperacao nao autorizada\n16b: [situacao invalida]\nInformar situacao invalida\n16c: [sucesso]\nExibir mensagem de sucesso\n16d: [recusado]\nOperacao nao realizada
+
+note bottom of Consulta
+    Regras de negocio:
+
+    Somente o veterinario responsavel
+    pode registrar a realizacao.
+
+    Somente consultas agendadas
+    podem ser realizadas.
+
+    Revalidar as regras em Realizar().
+end note
+
+@enduml

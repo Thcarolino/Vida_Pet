@@ -1,0 +1,141 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - TP2 - Diagrama de Classes
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam classBackgroundColor #F5F5F5
+skinparam classBorderColor #444444
+skinparam ArrowColor #444444
+skinparam defaultFontSize 13
+skinparam nodesep 25
+skinparam ranksep 30
+skinparam linetype ortho
+
+top to bottom direction
+
+abstract class Funcionario {
+    - id : int
+    - nome : string
+    --
+    # Funcionario(id : int, nome : string)
+    + Id : int
+    + Nome : string
+    {abstract} + ExibirMenu(clinica : Clinica) : void
+    # ExibirDetalhesConsulta(consulta: Consulta): void
+}
+Funcionario ..> Consulta
+
+class Recepcionista {
+    + Recepcionista(id : int, nome : string)
+    + ExibirMenu(clinica : Clinica) : void
+    - CadastrarAnimal(clinica: Clinica): void
+    - CadastrarVeterinario(clinica: Clinica): void
+    - AgendarConsulta(clinica: Clinica): void
+    - CancelarConsulta(clinica: Clinica): void
+    - ConsultarDetalhesConsulta(clinica: Clinica): void
+}
+
+class Veterinario {
+    - crmv : string
+    --
+    + Veterinario(id : int, nome : string, crmv : string)
+    + CRMV : string
+    + ExibirMenu(clinica : Clinica) : void
+    - ConsultarAgenda(clinica: Clinica): void
+    - RegistrarConsultaRealizada(clinica: Clinica): void
+    - ConsultarDetalhesConsulta(clinica: Clinica): void
+}
+
+Funcionario <|-- Recepcionista
+Funcionario <|-- Veterinario
+
+class Animal {
+    - id : int
+    - nome : string
+    - especie : EspecieAnimal
+    - idade : int
+    - nomeTutor : string
+    - telefoneTutor : string
+    --
+    + Animal(id : int, nome : string, especie : EspecieAnimal, idade : int, nomeTutor : string, telefoneTutor : string)
+    + Id : int
+    + Nome : string
+    + Especie : EspecieAnimal
+    + Idade : int
+    + NomeTutor : string
+    + TelefoneTutor : string
+    + ToString() : string
+}
+
+enum EspecieAnimal {
+    Cao
+    Gato
+}
+
+class Consulta {
+    - id : int
+    - animal : Animal
+    - veterinario : Veterinario
+    - dataHora : DateTime
+    - situacao : SituacaoConsulta
+    - observacoes : string
+    + {static} DURACAO_MINUTOS: int = 30 {readOnly}
+    --
+    + Consulta(id : int, animal : Animal, veterinario : Veterinario, dataHora : DateTime)
+    + Id : int
+    + Animal : Animal
+    + Veterinario : Veterinario
+    + DataHora : DateTime
+    + Situacao : SituacaoConsulta
+    + Observacoes : string
+    + ObterHorarioFim() : DateTime
+    + Cancelar() : void
+    + Realizar(veterinario : Veterinario, observacoes : string) : void
+    + ToString() : string
+}
+
+enum SituacaoConsulta {
+    Agendada
+    Realizada
+    Cancelada
+}
+
+Animal "1" -- "0..*" Consulta
+Veterinario "1" -- "0..*" Consulta
+
+Animal ..> EspecieAnimal
+Consulta ..> SituacaoConsulta
+
+class Clinica {
+    - animais : List<Animal>
+    - veterinarios : List<Veterinario>
+    - consultas : List<Consulta>
+    --
+    + Clinica()
+    + CadastrarAnimal(animal : Animal) : void
+    + CadastrarVeterinario(veterinario : Veterinario) : void
+    + BuscarAnimal(id : int) : Animal
+    + BuscarVeterinario(id : int) : Veterinario
+    + BuscarConsulta(id : int) : Consulta
+    + ValidarAgendamento(animalId: int, veterinarioId: int, dataHora: DateTime): void
+    + AgendarConsulta(animalId : int, veterinarioId : int, dataHora : DateTime) : Consulta
+    + CancelarConsulta(id : int) : void
+    + ConsultarAgenda(veterinarioId : int, data : DateTime) : List<Consulta>
+    + RealizarConsulta(id : int, veterinario : Veterinario, observacoes : string) : void
+    + ListarAnimais() : List<Animal>
+    + ListarVeterinarios() : List<Veterinario>
+    + ListarConsultas() : List<Consulta>
+    - ValidarHorario(dataHora : DateTime) : void
+    - VerificarConflito(veterinarioId : int, dataHora : DateTime) : void
+}
+
+Clinica "1" o-- "0..*" Animal
+Clinica "1" o-- "0..*" Veterinario
+Clinica "1" *-- "0..*" Consulta
+
+Funcionario ..> Clinica
+
+@enduml

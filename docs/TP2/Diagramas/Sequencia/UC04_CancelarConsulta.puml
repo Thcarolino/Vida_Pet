@@ -1,0 +1,88 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC04 - Cancelar Consulta
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+
+actor "Recepcionista" as Ator
+
+participant "recepcionista : Recepcionista" as Menu
+participant "clinica : Clinica" as Clinica
+participant "consulta : Consulta" as Consulta
+
+Ator -> Menu : ExibirMenu(clinica)
+
+Menu -> Menu : CancelarConsulta(clinica)
+
+Menu -> Clinica : ListarConsultas()
+Clinica --> Menu : Lista de consultas
+
+Menu --> Ator : Exibir consultas
+
+Ator -> Menu : Informar ID da consulta
+
+Menu -> Clinica : BuscarConsulta(id)
+
+alt Consulta inexistente
+
+    Clinica --> Menu : KeyNotFoundException
+    Menu --> Ator : Informar consulta inexistente
+
+else Consulta encontrada
+
+    Clinica --> Menu : Consulta encontrada
+
+    Menu -> Consulta : Consultar propriedade Situacao
+
+    Consulta --> Menu : Situacao atual
+
+    alt Situacao diferente de Agendada
+
+        Menu --> Ator : Informar cancelamento nao permitido
+
+    else Situacao igual a Agendada
+
+        Menu --> Ator : Solicitar confirmacao
+
+        Ator -> Menu : Confirmar ou recusar cancelamento
+
+        alt Cancelamento confirmado
+
+            Menu -> Clinica : CancelarConsulta(id)
+
+            Clinica -> Clinica : BuscarConsulta(id)
+
+            Clinica -> Consulta : Cancelar()
+
+            alt Situacao diferente de Agendada
+
+                Consulta --> Clinica : InvalidOperationException
+                Clinica --> Menu : InvalidOperationException
+                Menu --> Ator : Informar cancelamento nao permitido
+
+            else Situacao igual a Agendada
+
+                Consulta -> Consulta : situacao = Cancelada
+
+                Consulta --> Clinica : Cancelamento concluido
+
+                Clinica --> Menu : Cancelamento concluido
+
+                Menu --> Ator : Exibir mensagem de sucesso
+
+            end
+
+        else Cancelamento recusado
+
+            Menu --> Ator : Operacao nao realizada
+
+        end
+
+    end
+
+end
+
+@enduml

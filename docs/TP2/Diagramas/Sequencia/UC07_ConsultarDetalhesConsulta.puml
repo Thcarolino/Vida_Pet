@@ -1,0 +1,101 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC07 - Consultar Detalhes da Consulta
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+
+actor "Recepcionista" as AtorRec
+actor "Veterinario" as AtorVet
+
+participant "funcionario : Funcionario" as Menu
+participant "clinica : Clinica" as Clinica
+participant "consulta : Consulta" as Consulta
+
+alt Acesso pela recepcionista
+
+    AtorRec -> Menu : ExibirMenu(clinica)
+
+    AtorRec -> Menu : Selecionar consulta de detalhes
+
+    Menu -> Menu : ConsultarDetalhesConsulta(clinica)
+
+    Menu --> AtorRec : Solicitar ID da consulta
+
+    AtorRec -> Menu : Informar ID
+
+else Acesso pelo veterinario
+
+    AtorVet -> Menu : ExibirMenu(clinica)
+
+    AtorVet -> Menu : Selecionar consulta de detalhes
+
+    Menu -> Menu : ConsultarDetalhesConsulta(clinica)
+
+    Menu --> AtorVet : Solicitar ID da consulta
+
+    AtorVet -> Menu : Informar ID
+
+end
+
+Menu -> Clinica : BuscarConsulta(id)
+
+alt Consulta inexistente
+
+    Clinica --> Menu : KeyNotFoundException
+
+    alt Recepcionista
+        Menu --> AtorRec : Informar consulta inexistente
+    else Veterinario
+        Menu --> AtorVet : Informar consulta inexistente
+    end
+
+else Consulta encontrada
+
+    Clinica --> Menu : Consulta encontrada
+
+    Menu -> Consulta : Consultar propriedade Veterinario
+
+    Consulta --> Menu : Veterinario responsavel
+
+    Menu -> Menu : Verificar permissao de acesso
+
+    alt Acesso nao autorizado
+
+        Menu --> AtorVet : Informar operacao nao autorizada
+
+    else Acesso autorizado
+
+        Menu -> Menu : ExibirDetalhesConsulta(consulta)
+
+        Menu -> Consulta : Consultar propriedades Id, Animal,\nVeterinario, DataHora, Situacao e Observacoes
+
+        Consulta --> Menu : Dados da consulta
+
+        alt Recepcionista
+
+            Menu --> AtorRec : Exibir detalhes da consulta
+
+        else Veterinario
+
+            Menu --> AtorVet : Exibir detalhes da consulta
+
+        end
+
+    end
+
+end
+
+note over Menu
+    Recepcionista: acesso a todas as consultas.
+    Veterinario: acesso somente as suas consultas.
+end note
+
+note over Consulta
+    Operacao somente de leitura.
+    Nenhum dado da consulta e alterado.
+end note
+
+@enduml

@@ -1,0 +1,131 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC03 - Agendar Consulta
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+
+actor "Recepcionista" as Ator
+
+participant "recepcionista : Recepcionista" as Menu
+participant "clinica : Clinica" as Clinica
+
+Ator -> Menu : ExibirMenu(clinica)
+
+Menu -> Menu : AgendarConsulta(clinica)
+
+Menu -> Clinica : ListarAnimais()
+Clinica --> Menu : Lista de animais
+
+Menu -> Clinica : ListarVeterinarios()
+Clinica --> Menu : Lista de veterinarios
+
+Menu --> Ator : Exibir animais e veterinarios
+
+loop Ate obter dados validos
+
+    Ator -> Menu : Selecionar animal e veterinario
+    Ator -> Menu : Informar data e horario
+
+    Menu -> Menu : Validar formato da data e horario
+
+    alt Formato invalido
+
+        Menu --> Ator : Solicitar correcao
+
+    else Formato valido
+
+        Menu -> Clinica : ValidarAgendamento(animalId,\nveterinarioId, dataHora)
+
+        Clinica -> Clinica : BuscarAnimal(animalId)
+        Clinica -> Clinica : BuscarVeterinario(veterinarioId)
+
+        alt Cadastro inexistente
+
+            Clinica --> Menu : KeyNotFoundException
+            Menu --> Ator : Solicitar correcao dos dados
+
+        else Cadastros encontrados
+
+            Clinica -> Clinica : ValidarHorario(dataHora)
+
+            alt Data ou horario invalido
+
+                Clinica --> Menu : ArgumentException
+                Menu --> Ator : Solicitar novo horario
+
+            else Data e horario validos
+
+                Clinica -> Clinica : VerificarConflito(veterinarioId, dataHora)
+
+                note right of Clinica
+                    Verificar sobreposicao de horarios
+                    para o mesmo veterinario.
+
+                    Consultas Agendadas e Realizadas
+                    bloqueiam o horario.
+
+                    Consultas Canceladas
+                    nao bloqueiam o horario.
+                    
+                end note
+
+                alt Horario indisponivel
+
+                    Clinica --> Menu : InvalidOperationException
+                    Menu --> Ator : Solicitar novo horario
+
+                else Horario disponivel
+
+                    Clinica --> Menu : Agendamento valido
+
+                end
+
+            end
+
+        end
+
+    end
+
+end
+
+Menu --> Ator : Solicitar confirmacao
+
+Ator -> Menu : Confirmar ou recusar agendamento
+
+alt Agendamento confirmado
+
+    Menu -> Clinica : AgendarConsulta(animalId,\nveterinarioId, dataHora)
+
+    Clinica -> Clinica : ValidarAgendamento(animalId,\nveterinarioId, dataHora)
+
+    alt Falha na revalidacao
+
+        Clinica --> Menu : Excecao correspondente
+        Menu --> Ator : Informar erro no agendamento
+
+    else Agendamento valido
+
+        create participant "consulta : Consulta" as Consulta
+
+        Clinica -> Consulta : Consulta(id, animal,\nveterinario, dataHora)
+
+        Consulta --> Clinica : Consulta criada
+
+        Clinica -> Clinica : consultas.Add(consulta)
+
+        Clinica --> Menu : Consulta agendada
+
+        Menu --> Ator : Exibir mensagem de sucesso
+
+    end
+
+else Agendamento recusado
+
+    Menu --> Ator : Agendamento nao realizado
+
+end
+
+@enduml

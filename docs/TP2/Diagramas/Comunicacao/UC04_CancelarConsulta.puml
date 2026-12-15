@@ -1,0 +1,58 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC04 - Comunicacao\nCancelar Consulta
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 65
+
+top to bottom direction
+
+object "Recepcionista" as Ator <<ator>>
+
+object "recepcionista : Recepcionista" as Menu
+object "clinica : Clinica" as Clinica
+object "consulta : Consulta" as Consulta
+
+Ator -down-> Menu : 1: ExibirMenu(clinica)\n4: Informar ID da consulta\n9: Confirmar ou recusar\ncancelamento
+
+Menu --> Menu : 1.1: CancelarConsulta(clinica)
+
+Menu -down-> Clinica : 2: ListarConsultas()\n5: BuscarConsulta(id)\n10: [confirmado]\nCancelarConsulta(id)
+
+Clinica .up.> Menu : 2.1: Lista de consultas\n6a: [inexistente]\nKeyNotFoundException\n6b: [encontrada]\nConsulta encontrada
+
+Menu .up.> Ator : 3: Exibir consultas\n6a.1: Informar consulta\ninexistente
+
+Menu -down-> Consulta : 7: [consulta encontrada]\nConsultar Situacao
+
+Consulta .up.> Menu : 7.1: Situacao atual
+
+Menu .up.> Ator : 8a: [situacao diferente de Agendada]\nCancelamento nao permitido\n8b: [situacao Agendada]\nSolicitar confirmacao
+
+Clinica --> Clinica : 10.1: BuscarConsulta(id)
+
+Clinica -down-> Consulta : 10.2: Cancelar()
+
+Consulta --> Consulta : 10.2.1: [situacao Agendada]\nsituacao = Cancelada
+
+Consulta .up.> Clinica : 10.2.2a: [situacao invalida]\nInvalidOperationException\n10.2.2b: [sucesso]\nCancelamento concluido
+
+Clinica .up.> Menu : 11a: [situacao invalida]\nInvalidOperationException\n11b: [sucesso]\nCancelamento concluido
+
+Menu .up.> Ator : 12a: [situacao invalida]\nInformar cancelamento\nnao permitido\n12b: [sucesso]\nExibir mensagem de sucesso\n12c: [recusado]\nOperacao nao realizada
+
+note bottom of Consulta
+    Somente consultas agendadas
+    podem ser canceladas.
+
+    Revalidar a situacao em Cancelar().
+
+    Preservar a consulta na colecao
+    com a situacao Cancelada.
+end note
+
+@enduml

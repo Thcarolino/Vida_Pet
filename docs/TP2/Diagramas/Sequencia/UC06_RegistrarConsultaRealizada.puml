@@ -1,0 +1,113 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC06 - Registrar Consulta Realizada
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+
+actor "Veterinario" as Ator
+
+participant "veterinario : Veterinario" as Vet
+participant "clinica : Clinica" as Clinica
+participant "consulta : Consulta" as Consulta
+
+Ator -> Vet : ExibirMenu(clinica)
+
+Vet -> Vet : RegistrarConsultaRealizada(clinica)
+
+Vet -> Clinica : ConsultarAgenda(Id, DateTime.Today)
+
+Clinica --> Vet : List<Consulta>
+
+Vet --> Ator : Exibir agenda do dia
+
+Ator -> Vet : Informar ID da consulta
+
+Vet -> Clinica : BuscarConsulta(id)
+
+alt Consulta inexistente
+
+    Clinica --> Vet : KeyNotFoundException
+    Vet --> Ator : Informar consulta inexistente
+
+else Consulta encontrada
+
+    Clinica --> Vet : Consulta encontrada
+
+    Vet -> Consulta : Consultar propriedade Veterinario
+
+    Consulta --> Vet : Veterinario responsavel
+
+    alt Veterinario nao responsavel
+
+        Vet --> Ator : Informar operacao nao autorizada
+
+    else Veterinario responsavel
+
+        Vet -> Consulta : Consultar propriedade Situacao
+
+        Consulta --> Vet : Situacao atual
+
+        alt Situacao diferente de Agendada
+
+            Vet --> Ator : Informar situacao invalida
+
+        else Situacao igual a Agendada
+
+            Vet --> Ator : Solicitar observacoes
+
+            Ator -> Vet : Informar observacoes do atendimento
+
+            Vet --> Ator : Solicitar confirmacao
+
+            Ator -> Vet : Confirmar ou recusar registro
+
+            alt Registro confirmado
+
+                Vet -> Clinica : RealizarConsulta(id, this, observacoes)
+
+                Clinica -> Clinica : BuscarConsulta(id)
+
+                Clinica -> Consulta : Realizar(veterinario, observacoes)
+
+                alt Veterinario nao responsavel
+
+                    Consulta --> Clinica : UnauthorizedAccessException
+                    Clinica --> Vet : UnauthorizedAccessException
+                    Vet --> Ator : Informar operacao nao autorizada
+
+                else Situacao diferente de Agendada
+
+                    Consulta --> Clinica : InvalidOperationException
+                    Clinica --> Vet : InvalidOperationException
+                    Vet --> Ator : Informar situacao invalida
+
+                else Validacoes bem-sucedidas
+
+                    Consulta -> Consulta : Armazenar observacoes
+
+                    Consulta -> Consulta : situacao = Realizada
+
+                    Consulta --> Clinica : Registro concluido
+
+                    Clinica --> Vet : Registro concluido
+
+                    Vet --> Ator : Exibir mensagem de sucesso
+
+                end
+
+            else Registro recusado
+
+                Vet --> Ator : Operacao nao realizada
+
+            end
+
+        end
+
+    end
+
+end
+
+@enduml

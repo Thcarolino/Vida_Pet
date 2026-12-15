@@ -1,0 +1,56 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC02 - Cadastrar Veterinario
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+
+actor "Recepcionista" as Ator
+
+participant "recepcionista : Recepcionista" as Menu
+participant "clinica : Clinica" as Clinica
+
+Ator -> Menu : ExibirMenu(clinica)
+
+Menu -> Menu : CadastrarVeterinario(clinica)
+
+loop Ate obter dados validos
+
+    Ator -> Menu : Informar nome e CRMV
+
+    create participant "veterinario : Veterinario" as Vet
+
+    Menu -> Vet : Veterinario(id, nome, crmv)
+
+    alt Dados invalidos
+        Vet --> Menu : ArgumentException
+        Menu --> Ator : Informar erro e solicitar correcao
+    else Dados validos
+        Vet --> Menu : Veterinario criado
+    end
+
+end
+
+Menu --> Ator : Solicitar confirmacao
+
+Ator -> Menu : Confirmar ou recusar cadastro
+
+alt Cadastro confirmado
+
+    Menu -> Clinica : CadastrarVeterinario(veterinario)
+
+    alt CRMV ja cadastrado
+        Clinica --> Menu : InvalidOperationException
+        Menu --> Ator : Informar CRMV duplicado
+    else CRMV disponivel
+        Clinica --> Menu : Cadastro concluido
+        Menu --> Ator : Exibir mensagem de sucesso
+    end
+
+else Cadastro recusado
+    Menu --> Ator : Cadastro nao realizado
+end
+
+@enduml

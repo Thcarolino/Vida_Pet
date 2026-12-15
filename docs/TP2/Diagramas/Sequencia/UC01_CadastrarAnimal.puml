@@ -1,0 +1,69 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC01 - Cadastrar Animal
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+
+actor "Recepcionista" as Ator
+
+participant "recepcionista : Recepcionista" as Menu
+participant "clinica : Clinica" as Clinica
+
+Ator -> Menu : ExibirMenu(clinica)
+
+Menu -> Menu : CadastrarAnimal(clinica)
+
+loop Ate obter dados validos
+
+    Ator -> Menu : Informar dados do animal e tutor
+
+    Menu -> Menu : Validar formato da idade e especie
+
+    alt Formato invalido
+
+        Menu --> Ator : Informar erro e solicitar correcao
+
+    else Formato valido
+
+        create participant "animal : Animal" as Animal
+
+        Menu -> Animal : Animal(id, nome, especie,\nidade, nomeTutor, telefoneTutor)
+
+        alt Dados invalidos
+
+            Animal --> Menu : ArgumentException
+
+            Menu --> Ator : Informar erro e solicitar correcao
+
+        else Dados validos
+
+            Animal --> Menu : Animal criado
+
+        end
+
+    end
+
+end
+
+Menu --> Ator : Solicitar confirmacao
+
+Ator -> Menu : Confirmar ou recusar cadastro
+
+alt Cadastro confirmado
+
+    Menu -> Clinica : CadastrarAnimal(animal)
+
+    Clinica --> Menu : Cadastro concluido
+
+    Menu --> Ator : Exibir mensagem de sucesso
+
+else Cadastro recusado
+
+    Menu --> Ator : Cadastro nao realizado
+
+end
+
+@enduml

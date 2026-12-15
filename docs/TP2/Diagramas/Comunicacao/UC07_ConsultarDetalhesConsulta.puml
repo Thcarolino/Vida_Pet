@@ -1,0 +1,65 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC07 - Comunicacao\nConsultar Detalhes da Consulta
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 65
+skinparam linetype polyline
+
+top to bottom direction
+
+object "Recepcionista" as AtorRec <<ator>>
+object "Veterinario" as AtorVet <<ator>>
+
+object "funcionario : Funcionario" as Menu
+object "clinica : Clinica" as Clinica
+object "consulta : Consulta" as Consulta
+
+AtorRec -[hidden]right- AtorVet
+
+AtorRec -down-> Menu : 1a: ExibirMenu(clinica)\n2a: Selecionar detalhes\n4a: Informar ID
+
+AtorVet -down-> Menu : 1b: ExibirMenu(clinica)\n2b: Selecionar detalhes\n4b: Informar ID
+
+Menu .up.> AtorRec : 3a: Solicitar ID\n6a.1a: Consulta inexistente\n10a: Exibir detalhes
+
+Menu .up.> AtorVet : 3b: Solicitar ID\n6a.1b: Consulta inexistente\n9a: Acesso negado\n10b: Exibir detalhes
+
+Menu --> Menu : 2a.1 / 2b.1:\nConsultarDetalhesConsulta(clinica)\n8: Verificar permissao\n9b: [autorizado]\nExibirDetalhesConsulta(consulta)
+
+Menu -down-> Clinica : 5: BuscarConsulta(id)
+
+Clinica .up.> Menu : 6a: KeyNotFoundException\n6b: Consulta encontrada
+
+Clinica -[hidden]down- Consulta
+
+Menu -down-> Consulta : 7: Consultar Veterinario\n9b.1: [autorizado]\nConsultar dados
+
+Consulta .up.> Menu : 7.1: Veterinario responsavel\n9b.2: Dados da consulta
+
+note bottom of Consulta
+    Regras de acesso:
+
+    Recepcionista:
+    Acesso a todas as consultas.
+
+    Veterinario:
+    Acesso somente as suas consultas.
+
+    Dados consultados:
+    - Id
+    - Animal
+    - Veterinario
+    - DataHora
+    - Situacao
+    - Observacoes
+
+    Operacao somente de leitura.
+    Nenhum dado e alterado.
+end note
+
+@enduml

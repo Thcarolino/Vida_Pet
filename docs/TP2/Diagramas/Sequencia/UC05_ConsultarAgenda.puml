@@ -1,0 +1,69 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC05 - Consultar Agenda do Dia
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+
+actor "Veterinario" as Ator
+
+participant "veterinario : Veterinario" as Vet
+participant "clinica : Clinica" as Clinica
+
+Ator -> Vet : ExibirMenu(clinica)
+
+Ator -> Vet : Selecionar consulta de agenda
+
+Vet -> Vet : ConsultarAgenda(clinica)
+
+Vet --> Ator : Solicitar data
+
+Ator -> Vet : Informar data
+
+Vet -> Vet : Validar formato da data
+
+alt Data invalida
+
+    Vet --> Ator : Informar erro de formato
+
+else Data valida
+
+    Vet -> Clinica : ConsultarAgenda(Id, data)
+
+    Clinica -> Clinica : BuscarVeterinario(veterinarioId)
+
+    alt Veterinario inexistente
+
+        Clinica --> Vet : KeyNotFoundException
+
+        Vet --> Ator : Informar veterinario inexistente
+
+    else Veterinario encontrado
+
+        Clinica -> Clinica : Filtrar consultas por veterinario e data
+
+        Clinica -> Clinica : Ordenar consultas por DataHora
+
+        Clinica --> Vet : List<Consulta>
+
+        alt Lista vazia
+
+            Vet --> Ator : Nenhuma consulta encontrada
+
+        else Consultas encontradas
+
+            loop Para cada consulta
+
+                Vet --> Ator : Exibir ID, horario, animal e situacao
+
+            end
+
+        end
+
+    end
+
+end
+
+@enduml

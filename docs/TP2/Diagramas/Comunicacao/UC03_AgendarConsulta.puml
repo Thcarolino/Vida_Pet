@@ -1,0 +1,62 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC03 - Comunicacao\nAgendar Consulta
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 65
+
+top to bottom direction
+
+object "Recepcionista" as Ator <<ator>>
+
+object "recepcionista : Recepcionista" as Menu
+object "clinica : Clinica" as Clinica
+object "consulta : Consulta" as Consulta
+
+Ator -down-> Menu : 1: ExibirMenu(clinica)\n5: Selecionar animal e\nveterinario\n6: Informar data e horario\n11: Confirmar ou recusar\nagendamento
+
+Menu --> Menu : 1.1: AgendarConsulta(clinica)\n7: Validar formato da\ndata e horario
+
+Menu -down-> Clinica : 2: ListarAnimais()\n3: ListarVeterinarios()\n8: [formato valido]\nValidarAgendamento(animalId,\nveterinarioId, dataHora)\n12: [confirmado]\nAgendarConsulta(animalId,\nveterinarioId, dataHora)
+
+Clinica .up.> Menu : 2.1: Lista de animais\n3.1: Lista de veterinarios
+
+Clinica --> Clinica : 8.1: BuscarAnimal(animalId)\n8.2: BuscarVeterinario(veterinarioId)\n8.3: [cadastros encontrados]\nValidarHorario(dataHora)\n8.4: [horario valido]\nVerificarConflito(veterinarioId,\ndataHora)\n12.1: ValidarAgendamento(animalId,\nveterinarioId, dataHora)\n12.3: [consulta criada]\nconsultas.Add(consulta)
+
+Clinica .up.> Menu : 9a: [cadastro inexistente]\nKeyNotFoundException\n9b: [horario invalido]\nArgumentException\n9c: [horario ocupado]\nInvalidOperationException\n9d: [sucesso]\nAgendamento valido
+
+Menu .up.> Ator : 4: Exibir animais e veterinarios\n7a: [formato invalido]\nSolicitar correcao\n10a: [falha na validacao]\nSolicitar correcao\n10b: [agendamento valido]\nSolicitar confirmacao
+
+Clinica -down-> Consulta : 12.2: [revalidacao bem-sucedida]\nConsulta(id, animal,\nveterinario, dataHora)
+
+Consulta .up.> Clinica : 12.2.1: Consulta criada
+
+Clinica .up.> Menu : 13a: [falha na revalidacao]\nExcecao correspondente\n13b: [sucesso]\nConsulta agendada
+
+Menu .up.> Ator : 14a: [falha]\nInformar erro no agendamento\n14b: [sucesso]\nExibir mensagem de sucesso\n14c: [recusado]\nAgendamento nao realizado
+
+note bottom of Consulta
+    Regras de negocio:
+
+    - Consultas de 30 minutos.
+    - Segunda a sexta-feira.
+    - Das 08h00 as 18h00.
+    - Nao permitir datas passadas.
+    - Nao permitir horarios sobrepostos 
+    para o mesmo veterinario.
+    - Consultas Agendadas e Realizadas
+      bloqueiam o horario.
+    - Consultas Canceladas
+      nao bloqueiam o horario.
+
+    Revalidar antes de criar a consulta.
+
+    Repetir a entrada e validacao
+    enquanto os dados forem invalidos.
+end note
+
+@enduml

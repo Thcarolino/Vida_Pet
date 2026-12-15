@@ -1,0 +1,43 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC01 - Comunicacao\nCadastrar Animal
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 65
+
+top to bottom direction
+
+object "Recepcionista" as Ator <<ator>>
+
+object "recepcionista : Recepcionista" as Menu
+object "animal : Animal" as Animal
+object "clinica : Clinica" as Clinica
+
+Ator -down-> Menu : 1: ExibirMenu(clinica)\n2: Informar dados do\nanimal e tutor\n8: Confirmar ou recusar\ncadastro
+
+Menu --> Menu : 1.1: CadastrarAnimal(clinica)\n3: Validar formato da\nidade e especie
+
+Menu -down-> Animal : 4: [formato valido]\nAnimal(id, nome, especie,\nidade, nomeTutor,\ntelefoneTutor)
+
+Animal .up.> Menu : 5a: [dados invalidos]\nArgumentException\n5b: [dados validos]\nAnimal criado
+
+Menu .up.> Ator : 3a: [formato invalido]\nSolicitar correcao\n6: [dados invalidos]\nSolicitar correcao\n7: [dados validos]\nSolicitar confirmacao
+
+Menu -down-> Clinica : 9: [confirmado]\nCadastrarAnimal(animal)
+
+Clinica .up.> Menu : 10: Cadastro concluido
+
+Menu .up.> Ator : 11a: [sucesso]\nExibir mensagem de sucesso\n11b: [recusado]\nCadastro nao realizado
+
+Animal -[hidden]down-> Clinica
+
+note bottom of Clinica
+    Repetir a entrada e validacao
+    enquanto os dados forem invalidos.
+end note
+
+@enduml

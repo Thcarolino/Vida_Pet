@@ -1,0 +1,43 @@
+@startuml
+footer Thiago Carolino de Carvalho | 26E4_5
+
+title VidaPet - UC05 - Comunicacao\nConsultar Agenda do Dia
+
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontSize 13
+skinparam nodesep 30
+skinparam ranksep 65
+
+top to bottom direction
+
+object "Veterinario" as Ator <<ator>>
+
+object "veterinario : Veterinario" as Vet
+object "clinica : Clinica" as Clinica
+
+Ator -down-> Vet : 1: ExibirMenu(clinica)\n2: Selecionar consulta\nde agenda\n4: Informar data
+
+Vet .up.> Ator : 3: Solicitar data
+
+Vet --> Vet : 2.1: ConsultarAgenda(clinica)\n5: Validar formato da data
+
+Vet -down-> Clinica : 6: [data valida]\nConsultarAgenda(Id, data)
+
+Clinica --> Clinica : 6.1: BuscarVeterinario(veterinarioId)\n6.2: [veterinario encontrado]\nFiltrar consultas por\nveterinario e data\n6.3: Ordenar consultas\npor DataHora
+
+Clinica .up.> Vet : 7a: [veterinario inexistente]\nKeyNotFoundException\n7b: [sucesso] List<Consulta>
+
+Vet .up.> Ator : 5a: [data invalida]\nInformar erro de formato\n8a: [veterinario inexistente]\nInformar erro\n8b: [lista vazia]\nNenhuma consulta encontrada\n8c: [lista preenchida]\nExibir ID, horario,\nanimal e situacao
+
+note bottom of Clinica
+    Filtrar consultas pelo ID
+    do veterinario e pela data.
+
+    Ordenar por horario.
+
+    Repetir a mensagem 8c
+    para cada consulta encontrada.
+end note
+
+@enduml
